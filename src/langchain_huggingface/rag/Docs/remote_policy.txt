@@ -1,0 +1,27 @@
+1 Purpose & Scope
+• Sets clear rules for IT employees in India working remotely for an international organization (or working cross-border).
+• Applies to full-time remote, hybrid, and approved international work arrangements.
+
+2 Eligibility & Work Location
+• Open to eligible IT roles (e.g., software engineering, QA, DevOps, product/support) based on performance and manager/HR approval.
+• Roles needing physical hardware/lab/data-center access or client-site presence may be restricted.
+
+3 Working Hours & Time-Zone Overlap
+• Core working hours align with Indian Standard Time (IST) and defined overlap windows with international teams/clients.
+• Employees must remain reachable on official channels (e.g., Slack/Teams/email) during agreed hours and attend key meetings.
+
+4 Equipment, Connectivity & Reimbursements
+• Hardware: Company-issued laptop/workstation with full-disk encryption and endpoint management.
+• Reimbursements: Monthly internet/telecom allowance and one-time workspace/ergonomic stipend (subject to caps, receipts, and tax rules).
+
+5 Information Security & IP Protection
+• Always connect through the company VPN and enforce Multi-Factor Authentication (MFA).
+• Never store source code, customer data, or credentials on personal devices or unauthorized cloud/AI tools.
+
+6 Legal, Tax & Workplace Compliance
+• Employment terms, statutory benefits, POSH protections, and applicable Indian labor/SEZ rules remain in force while employed in India.
+• Remote workspaces must be safe and ergonomic; report any work-related injury or security incident immediately.
+
+7 Performance & Offboarding
+• Breaches of security or location rules may lead to disciplinary action up to termination.
+• Upon exit or policy revocation, all company hardware, access tokens, and data must be returned/wiped promptly.

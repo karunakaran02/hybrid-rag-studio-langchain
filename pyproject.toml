@@ -1,0 +1,30 @@
+[project]
+name = "langchain-huggingface"
+version = "0.1.0"
+description = "Interactive Hybrid RAG Studio (FAISS, BM25, RRF, Cross-Encoder, pgvector, Gemini) and LangChain/LangGraph agents"
+readme = "README.md"
+authors = [
+    { name = "Karunakaran", email = "karankarunakaran6@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "faiss-cpu>=1.16.0",
+    "google-genai>=3.6.1",
+    "langchain>=1.5.2",
+    "langchain-google-genai>=4.5.3",
+    "langgraph>=1.2.24",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
+    "pypdf>=7.3.1",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "sentence-transformers>=6.3.0",
+    "streamlit>=1.68.0",
+]
+
+[project.scripts]
+langchain-huggingface = "langchain_huggingface:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
