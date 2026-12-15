@@ -1,0 +1,9 @@
+.venv/
+.git/
+__pycache__/
+*.py[oc]
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store

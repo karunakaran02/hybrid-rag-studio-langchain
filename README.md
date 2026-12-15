@@ -1,3 +1,12 @@
+---
+title: Hybrid RAG Studio
+emoji: 🔍
+colorFrom: cyan
+colorTo: slate
+sdk: docker
+app_port: 7860
+---
+
 # LangChain & Hugging Face RAG + AI Agents
 
 A practical Python workspace showcasing end-to-end **Retrieval-Augmented Generation (RAG)** pipelines (FAISS & PostgreSQL `pgvector`), **Hybrid Search** (semantic vector + PostgreSQL full-text keyword search with Reciprocal Rank Fusion), **Cross-Encoder Reranking**, **Retrieval Evaluation** (`Precision@K`, `Recall@K`, `MRR`), and **LangChain / LangGraph Agents** powered by Gemini and Hugging Face Sentence Transformers.
@@ -33,6 +42,8 @@ Not sure where to begin? Pick the path that matches what you want to explore:
 
 ```text
 .
+├── Dockerfile                          # Hugging Face Spaces container build (port 7860)
+├── .dockerignore
 ├── pyproject.toml
 ├── uv.lock
 ├── .env.example                        # Template for GOOGLE_API_KEY and DATABASE_URL
