@@ -1627,7 +1627,9 @@ def render_ask_tab(
 
     if stage_view == "Score & Rank Comparison":
         top_fused = fused[: cfg["candidate_k"]]
-        if top_fused:
+        if not top_fused:
+            st.info("No candidate chunks were retrieved for this query.")
+        else:
             chart_rows = []
             for r in top_fused:
                 if r["similarity"] is not None:
@@ -1665,28 +1667,28 @@ def render_ask_tab(
                 )
                 st.altair_chart(style_telemetry_chart(chart), width="stretch")
 
-        st.markdown("**Inspect Any Candidate Chunk in Detail**")
-        inspect_id = st.selectbox(
-            "Select a candidate chunk to trace how its scores were calculated",
-            options=[r["id"] for r in top_fused],
-            format_func=lambda cid: f"Chunk {cid} — {chunks[cid]['source']}",
-            key="trace_chunk_picker",
-        )
-        chosen = next(r for r in top_fused if r["id"] == inspect_id)
-        k_val = cfg["rrf_k"]
-        vec_part = f"1/({k_val}+{chosen['vector_rank']}) = {1/(k_val+chosen['vector_rank']):.5f}" if chosen["vector_rank"] else "0 (not in vector top-K)"
-        kw_part = f"1/({k_val}+{chosen['keyword_rank']}) = {1/(k_val+chosen['keyword_rank']):.5f}" if chosen["keyword_rank"] else "0 (not matched)"
+            st.markdown("**Inspect Any Candidate Chunk in Detail**")
+            inspect_id = st.selectbox(
+                "Select a candidate chunk to trace how its scores were calculated",
+                options=[r["id"] for r in top_fused],
+                format_func=lambda cid: f"Chunk {cid} — {chunks[cid]['source']}",
+                key="trace_chunk_picker",
+            )
+            chosen = next(r for r in top_fused if r["id"] == inspect_id)
+            k_val = cfg["rrf_k"]
+            vec_part = f"1/({k_val}+{chosen['vector_rank']}) = {1/(k_val+chosen['vector_rank']):.5f}" if chosen["vector_rank"] else "0 (not in vector top-K)"
+            kw_part = f"1/({k_val}+{chosen['keyword_rank']}) = {1/(k_val+chosen['keyword_rank']):.5f}" if chosen["keyword_rank"] else "0 (not matched)"
 
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Vector Rank / Sim", f"#{chosen['vector_rank'] or '-'} ({chosen['similarity']:.4f})" if chosen["similarity"] is not None else "Not ranked")
-        c2.metric("Keyword Rank / Score", f"#{chosen['keyword_rank'] or '-'} ({chosen['keyword_score']})" if chosen["keyword_score"] is not None else "Not matched")
-        c3.metric("Combined RRF Score", f"{chosen['rrf_score']:.5f}")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Vector Rank / Sim", f"#{chosen['vector_rank'] or '-'} ({chosen['similarity']:.4f})" if chosen["similarity"] is not None else "Not ranked")
+            c2.metric("Keyword Rank / Score", f"#{chosen['keyword_rank'] or '-'} ({chosen['keyword_score']})" if chosen["keyword_score"] is not None else "Not matched")
+            c3.metric("Combined RRF Score", f"{chosen['rrf_score']:.5f}")
 
-        st.write(f"**RRF Calculation:** Vector `{vec_part}` + Keyword `{kw_part}`")
-        st.markdown(
-            highlight_tokens_html(chosen["content"], active_run["query_tokens"]),
-            unsafe_allow_html=True,
-        )
+            st.write(f"**RRF Calculation:** Vector `{vec_part}` + Keyword `{kw_part}`")
+            st.markdown(
+                highlight_tokens_html(chosen["content"], active_run["query_tokens"]),
+                unsafe_allow_html=True,
+            )
 
     elif stage_view == "Vector vs Keyword":
         st.markdown("**Semantic Vector Search (FAISS)**")
