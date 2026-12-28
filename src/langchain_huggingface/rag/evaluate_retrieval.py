@@ -109,155 +109,156 @@ def mean_average_precision(ap_scores):
     return sum(ap_scores) / len(ap_scores)
 
 
-# Evaluation configuration
-k = 3
-candidate_k = 10
+def main() -> None:
+    """Run the retrieval evaluation suite for Hybrid Search and Cross-Encoder Reranking."""
+    # Evaluation configuration
+    k = 3
+    candidate_k = 10
 
-hybrid_precision_scores = []
-hybrid_recall_scores = []
-hybrid_rr_scores = []
-hybrid_ap_scores = []
+    hybrid_precision_scores = []
+    hybrid_recall_scores = []
+    hybrid_rr_scores = []
+    hybrid_ap_scores = []
 
-rerank_precision_scores = []
-rerank_recall_scores = []
-rerank_rr_scores = []
-rerank_ap_scores = []
+    rerank_precision_scores = []
+    rerank_recall_scores = []
+    rerank_rr_scores = []
+    rerank_ap_scores = []
 
+    # Run evaluation
+    for test in test_cases:
+        question = test["question"]
+        relevant_ids = test["relevant_ids"]
 
-# Run evaluation
-for test in test_cases:
+        print("\n" + "=" * 60)
+        print("Question:", question)
+        print("Relevant IDs:", relevant_ids)
 
-    question = test["question"]
-    relevant_ids = test["relevant_ids"]
+        # 1. Hybrid Search
+        hybrid_results = hybrid_search(
+            question,
+            top_k=k
+        )
 
+        hybrid_ids = [
+            row["id"] for row in hybrid_results
+        ]
+
+        hybrid_precision = precision_at_k(
+            hybrid_ids, relevant_ids, k
+        )
+
+        hybrid_recall = recall_at_k(
+            hybrid_ids, relevant_ids, k
+        )
+
+        hybrid_rr = reciprocal_rank(
+            hybrid_ids, relevant_ids
+        )
+
+        hybrid_ap = average_precision(
+            hybrid_ids, relevant_ids
+        )
+
+        hybrid_precision_scores.append(hybrid_precision)
+        hybrid_recall_scores.append(hybrid_recall)
+        hybrid_rr_scores.append(hybrid_rr)
+        hybrid_ap_scores.append(hybrid_ap)
+
+        print("\n--- HYBRID SEARCH ---")
+        print("Retrieved IDs:", hybrid_ids)
+        print(f"Precision@{k}: {hybrid_precision:.3f}")
+        print(f"Recall@{k}: {hybrid_recall:.3f}")
+        print(f"Reciprocal Rank: {hybrid_rr:.3f}")
+        print(f"Average Precision (AP): {hybrid_ap:.3f}")
+
+        # 2. Cross-Encoder Reranking
+        rerank_results = rerank_documents(
+            question,
+            top_k=k,
+            candidate_k=candidate_k
+        )
+
+        rerank_ids = [
+            row["id"] for row in rerank_results
+        ]
+
+        rerank_precision = precision_at_k(
+            rerank_ids, relevant_ids, k
+        )
+
+        rerank_recall = recall_at_k(
+            rerank_ids, relevant_ids, k
+        )
+
+        rerank_rr = reciprocal_rank(
+            rerank_ids, relevant_ids
+        )
+
+        rerank_ap = average_precision(
+            rerank_ids, relevant_ids
+        )
+
+        rerank_precision_scores.append(rerank_precision)
+        rerank_recall_scores.append(rerank_recall)
+        rerank_rr_scores.append(rerank_rr)
+        rerank_ap_scores.append(rerank_ap)
+
+        print("\n--- CROSS-ENCODER RERANKING ---")
+        print("Retrieved IDs:", rerank_ids)
+        print(f"Precision@{k}: {rerank_precision:.3f}")
+        print(f"Recall@{k}: {rerank_recall:.3f}")
+        print(f"Reciprocal Rank: {rerank_rr:.3f}")
+        print(f"Average Precision (AP): {rerank_ap:.3f}")
+
+    # Final evaluation summary
     print("\n" + "=" * 60)
-    print("Question:", question)
-    print("Relevant IDs:", relevant_ids)
+    print("FINAL EVALUATION SUMMARY")
 
-    # 1. Hybrid Search
-    hybrid_results = hybrid_search(
-        question,
-        top_k=k
+    print("\nHYBRID SEARCH")
+
+    print(
+        f"Average Precision@{k}: "
+        f"{sum(hybrid_precision_scores) / len(hybrid_precision_scores):.3f}"
     )
 
-    hybrid_ids = [
-        row["id"] for row in hybrid_results
-    ]
-
-    hybrid_precision = precision_at_k(
-        hybrid_ids, relevant_ids, k
+    print(
+        f"Average Recall@{k}: "
+        f"{sum(hybrid_recall_scores) / len(hybrid_recall_scores):.3f}"
     )
 
-    hybrid_recall = recall_at_k(
-        hybrid_ids, relevant_ids, k
+    print(
+        f"Mean Reciprocal Rank (MRR): "
+        f"{mean_reciprocal_rank(hybrid_rr_scores):.3f}"
     )
 
-    hybrid_rr = reciprocal_rank(
-        hybrid_ids, relevant_ids
+    print(
+        f"Mean Average Precision (MAP): "
+        f"{mean_average_precision(hybrid_ap_scores):.3f}"
     )
 
-    hybrid_ap = average_precision(
-        hybrid_ids, relevant_ids
+    print("\nCROSS-ENCODER RERANKING")
+
+    print(
+        f"Average Precision@{k}: "
+        f"{sum(rerank_precision_scores) / len(rerank_precision_scores):.3f}"
     )
 
-    hybrid_precision_scores.append(hybrid_precision)
-    hybrid_recall_scores.append(hybrid_recall)
-    hybrid_rr_scores.append(hybrid_rr)
-    hybrid_ap_scores.append(hybrid_ap)
-
-    print("\n--- HYBRID SEARCH ---")
-    print("Retrieved IDs:", hybrid_ids)
-    print(f"Precision@{k}: {hybrid_precision:.3f}")
-    print(f"Recall@{k}: {hybrid_recall:.3f}")
-    print(f"Reciprocal Rank: {hybrid_rr:.3f}")
-    print(f"Average Precision (AP): {hybrid_ap:.3f}")
-
-    # 2. Cross-Encoder Reranking
-    rerank_results = rerank_documents(
-        question,
-        top_k=k,
-        candidate_k=candidate_k
+    print(
+        f"Average Recall@{k}: "
+        f"{sum(rerank_recall_scores) / len(rerank_recall_scores):.3f}"
     )
 
-    rerank_ids = [
-        row["id"] for row in rerank_results
-    ]
-
-    rerank_precision = precision_at_k(
-        rerank_ids, relevant_ids, k
+    print(
+        f"Mean Reciprocal Rank (MRR): "
+        f"{mean_reciprocal_rank(rerank_rr_scores):.3f}"
     )
 
-    rerank_recall = recall_at_k(
-        rerank_ids, relevant_ids, k
+    print(
+        f"Mean Average Precision (MAP): "
+        f"{mean_average_precision(rerank_ap_scores):.3f}"
     )
 
-    rerank_rr = reciprocal_rank(
-        rerank_ids, relevant_ids
-    )
 
-    rerank_ap = average_precision(
-        rerank_ids, relevant_ids
-    )
-
-    rerank_precision_scores.append(rerank_precision)
-    rerank_recall_scores.append(rerank_recall)
-    rerank_rr_scores.append(rerank_rr)
-    rerank_ap_scores.append(rerank_ap)
-
-    print("\n--- CROSS-ENCODER RERANKING ---")
-    print("Retrieved IDs:", rerank_ids)
-    print(f"Precision@{k}: {rerank_precision:.3f}")
-    print(f"Recall@{k}: {rerank_recall:.3f}")
-    print(f"Reciprocal Rank: {rerank_rr:.3f}")
-    print(f"Average Precision (AP): {rerank_ap:.3f}")
-
-
-# Final evaluation summary
-print("\n" + "=" * 60)
-print("FINAL EVALUATION SUMMARY")
-
-
-print("\nHYBRID SEARCH")
-
-print(
-    f"Average Precision@{k}: "
-    f"{sum(hybrid_precision_scores) / len(hybrid_precision_scores):.3f}"
-)
-
-print(
-    f"Average Recall@{k}: "
-    f"{sum(hybrid_recall_scores) / len(hybrid_recall_scores):.3f}"
-)
-
-print(
-    f"Mean Reciprocal Rank (MRR): "
-    f"{mean_reciprocal_rank(hybrid_rr_scores):.3f}"
-)
-
-print(
-    f"Mean Average Precision (MAP): "
-    f"{mean_average_precision(hybrid_ap_scores):.3f}"
-)
-
-
-print("\nCROSS-ENCODER RERANKING")
-
-print(
-    f"Average Precision@{k}: "
-    f"{sum(rerank_precision_scores) / len(rerank_precision_scores):.3f}"
-)
-
-print(
-    f"Average Recall@{k}: "
-    f"{sum(rerank_recall_scores) / len(rerank_recall_scores):.3f}"
-)
-
-print(
-    f"Mean Reciprocal Rank (MRR): "
-    f"{mean_reciprocal_rank(rerank_rr_scores):.3f}"
-)
-
-print(
-    f"Mean Average Precision (MAP): "
-    f"{mean_average_precision(rerank_ap_scores):.3f}"
-)
+if __name__ == "__main__":
+    main()

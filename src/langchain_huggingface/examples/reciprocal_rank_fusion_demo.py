@@ -35,15 +35,21 @@ def reciprocal_rank_fusion(
     return ranked_results
 
 
-vector_results = [8, 10, 12]
-keyword_results = [10, 8, 15]
+def main() -> None:
+    """Run a small standalone RRF demonstration."""
+    vector_results = [8, 10, 12]
+    keyword_results = [10, 8, 15]
 
-results = reciprocal_rank_fusion(
-    vector_results,
-    keyword_results
-)
+    results = reciprocal_rank_fusion(
+        vector_results,
+        keyword_results
+    )
 
-print("RRF Results:")
+    print("RRF Results:")
 
-for chunk_id, score in results:
-    print(f"Chunk ID: {chunk_id}, RRF Score: {score:.6f}")
+    for chunk_id, score in results:
+        print(f"Chunk ID: {chunk_id}, RRF Score: {score:.6f}")
+
+
+if __name__ == "__main__":
+    main()

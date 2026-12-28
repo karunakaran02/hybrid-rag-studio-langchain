@@ -103,18 +103,22 @@ agent = create_agent(
 )
 
 
-result = agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "What's the current weather in kovilpatti?"
-            }
-        ]
-    }
-)
+def main() -> None:
+    """Run a sample weather query through the tool-calling agent."""
+    result = agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "What's the current weather in kovilpatti?"
+                }
+            ]
+        }
+    )
+
+    print("\n----- WEATHER REPORT -----\n")
+    print(result["messages"][-1].content_blocks)
 
 
-print("\n----- WEATHER REPORT -----\n")
-
-print(result["messages"][-1].content_blocks)
+if __name__ == "__main__":
+    main()

@@ -73,73 +73,78 @@ memory_agent = create_agent(
 )
 
 
-print("\n========== NORMAL AGENT ==========")
+def main() -> None:
+    """Compare stateless and memory-backed agent responses across two turns."""
+    print("\n========== NORMAL AGENT ==========")
 
-normal_result1 = normal_agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "My name is Arun. I am learning LangChain."
-            }
-        ]
-    }
-)
-
-normal_result2 = normal_agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "What am I learning?"
-            }
-        ]
-    }
-)
-
-print("\nNormal Agent - First Response:")
-print(normal_result1["messages"][-1].content)
-
-print("\nNormal Agent - Second Response:")
-print(normal_result2["messages"][-1].content)
-
-
-print("\n========== MEMORY AGENT ==========")
-
-memory_result1 = memory_agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "My name is Arun. I am learning LangChain."
-            }
-        ]
-    },
-    config={
-        "configurable": {
-            "thread_id": "learning-session-1"
+    normal_result1 = normal_agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "My name is Arun. I am learning LangChain."
+                }
+            ]
         }
-    }
-)
+    )
 
-memory_result2 = memory_agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "What am I learning?"
-            }
-        ]
-    },
-    config={
-        "configurable": {
-            "thread_id": "learning-session-1"
+    normal_result2 = normal_agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "What am I learning?"
+                }
+            ]
         }
-    }
-)
+    )
 
-print("\nMemory Agent - First Response:")
-print(memory_result1["messages"][-1].content)
+    print("\nNormal Agent - First Response:")
+    print(normal_result1["messages"][-1].content)
 
-print("\nMemory Agent - Second Response:")
-print(memory_result2["messages"][-1].content)
+    print("\nNormal Agent - Second Response:")
+    print(normal_result2["messages"][-1].content)
+
+    print("\n========== MEMORY AGENT ==========")
+
+    memory_result1 = memory_agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "My name is Arun. I am learning LangChain."
+                }
+            ]
+        },
+        config={
+            "configurable": {
+                "thread_id": "learning-session-1"
+            }
+        }
+    )
+
+    memory_result2 = memory_agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "What am I learning?"
+                }
+            ]
+        },
+        config={
+            "configurable": {
+                "thread_id": "learning-session-1"
+            }
+        }
+    )
+
+    print("\nMemory Agent - First Response:")
+    print(memory_result1["messages"][-1].content)
+
+    print("\nMemory Agent - Second Response:")
+    print(memory_result2["messages"][-1].content)
+
+
+if __name__ == "__main__":
+    main()
