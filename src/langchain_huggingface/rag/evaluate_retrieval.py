@@ -5,8 +5,12 @@ Computes Precision@K, Recall@K, MRR, and MAP over a small labeled test suite.
 Run from src/langchain_huggingface/rag/: uv run evaluate_retrieval.py
 """
 
-from hybrid_search import hybrid_search
-from reranking import rerank_documents
+try:
+    from .hybrid_search import hybrid_search
+    from .reranking import rerank_documents
+except ImportError:
+    from hybrid_search import hybrid_search
+    from reranking import rerank_documents
 
 
 # Test questions and manually verified relevant chunk IDs

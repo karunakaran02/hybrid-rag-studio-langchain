@@ -27,6 +27,9 @@ def search_documents(query, top_k=3):
         normalize_embeddings=True
     )
 
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is missing from .env")
+
     # 2. Connect to PostgreSQL
     with psycopg.connect(DATABASE_URL) as connection:
 
