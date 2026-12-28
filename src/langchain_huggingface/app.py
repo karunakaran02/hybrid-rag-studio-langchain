@@ -907,6 +907,7 @@ def inject_custom_css() -> None:
             font-size: 12px;
             font-weight: 600;
             color: #DEE3E6;
+            white-space: nowrap;
         }
         .obs-bench-table td {
             padding: 12px 16px;
@@ -914,6 +915,17 @@ def inject_custom_css() -> None:
             font-family: 'Spline Sans Mono', monospace;
             font-size: 13px;
             color: #BCC9CD;
+            vertical-align: top;
+        }
+        .obs-bench-table td.wrap-cell {
+            font-family: 'Instrument Sans', sans-serif;
+            color: #DEE3E6;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+        .obs-bench-table td.nowrap-cell {
+            white-space: nowrap;
         }
         .obs-bench-table td.strategy-cell {
             font-family: 'Instrument Sans', sans-serif;
@@ -1266,6 +1278,34 @@ def render_studio_slider(
         unsafe_allow_html=True,
     )
     return st.slider(label, min_val, max_val, step=step, key=key, label_visibility="collapsed")
+
+
+def render_telemetry_table(
+    headers: list[str],
+    rows: list[list[object]],
+    wrap_cols: set[int] | None = None,
+) -> None:
+    """Render a full-width non-scrolling Obsidian Telemetry HTML table."""
+    wrap_set = wrap_cols or set()
+    head_html = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+    body_rows = []
+    for row in rows:
+        cells = []
+        for idx, val in enumerate(row):
+            cls = "wrap-cell" if idx in wrap_set else "nowrap-cell"
+            text = "-" if val is None or val == "" else str(val)
+            cells.append(f'<td class="{cls}">{html.escape(text)}</td>')
+        body_rows.append(f"<tr>{''.join(cells)}</tr>")
+
+    st.markdown(
+        f"""
+        <table class="obs-bench-table" style="margin-bottom: 1rem;">
+            <thead><tr>{head_html}</tr></thead>
+            <tbody>{"".join(body_rows)}</tbody>
+        </table>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_telemetry_topbar(
@@ -1649,73 +1689,63 @@ def render_ask_tab(
         )
 
     elif stage_view == "Vector vs Keyword":
-        col_vec, col_kw = st.columns(2)
-        with col_vec:
-            st.markdown("**Semantic Vector Search (FAISS)**")
-            if active_run["vec_results"]:
-                st.dataframe(
-                    pd.DataFrame(
-                        [
-                            {
-                                "Rank": r["vector_rank"],
-                                "Chunk ID": r["id"],
-                                "Similarity": round(r["similarity"], 4),
-                                "Source": r["source"],
-                                "Snippet": format_snippet(r["content"], 80),
-                            }
-                            for r in active_run["vec_results"]
-                        ]
-                    ),
-                    width="stretch",
-                    hide_index=True,
-                )
-            else:
-                st.write("No vector matches.")
+        st.markdown("**Semantic Vector Search (FAISS)**")
+        if active_run["vec_results"]:
+            render_telemetry_table(
+                headers=["Rank", "Chunk ID", "Similarity", "Source", "Snippet"],
+                rows=[
+                    [
+                        r["vector_rank"],
+                        r["id"],
+                        f"{r['similarity']:.4f}",
+                        r["source"],
+                        format_snippet(r["content"], 200),
+                    ]
+                    for r in active_run["vec_results"]
+                ],
+                wrap_cols={3, 4},
+            )
+        else:
+            st.write("No vector matches.")
 
-        with col_kw:
-            st.markdown("**Keyword Search (BM25-style)**")
-            if active_run["kw_results"]:
-                st.dataframe(
-                    pd.DataFrame(
-                        [
-                            {
-                                "Rank": rank,
-                                "Chunk ID": r["id"],
-                                "Score": r["keyword_score"],
-                                "Matched Terms": r["matched_terms"],
-                                "Snippet": format_snippet(r["content"], 80),
-                            }
-                            for rank, r in enumerate(active_run["kw_results"], start=1)
-                        ]
-                    ),
-                    width="stretch",
-                    hide_index=True,
-                )
-            else:
-                st.write("No keyword matches.")
+        st.markdown("**Keyword Search (BM25-style)**")
+        if active_run["kw_results"]:
+            render_telemetry_table(
+                headers=["Rank", "Chunk ID", "Score", "Matched Terms", "Snippet"],
+                rows=[
+                    [
+                        rank,
+                        r["id"],
+                        r["keyword_score"],
+                        r["matched_terms"],
+                        format_snippet(r["content"], 200),
+                    ]
+                    for rank, r in enumerate(active_run["kw_results"], start=1)
+                ],
+                wrap_cols={3, 4},
+            )
+        else:
+            st.write("No keyword matches.")
 
     elif stage_view == "RRF Math Breakdown":
         st.latex(
             r"\text{RRF}(d) = \frac{1}{k + \text{rank}_{\text{vector}}(d)} + \frac{1}{k + \text{rank}_{\text{keyword}}(d)}"
         )
         st.caption(f"Using RRF constant k = {cfg['rrf_k']}")
-        st.dataframe(
-            pd.DataFrame(
+        render_telemetry_table(
+            headers=["RRF Rank", "Chunk ID", "RRF Score", "Vector Rank", "Keyword Rank", "Similarity", "Keyword Score"],
+            rows=[
                 [
-                    {
-                        "RRF Rank": r["rrf_rank"],
-                        "Chunk ID": r["id"],
-                        "RRF Score": round(r["rrf_score"], 6),
-                        "Vector Rank": r["vector_rank"],
-                        "Keyword Rank": r["keyword_rank"],
-                        "Similarity": round(r["similarity"], 4) if r["similarity"] is not None else None,
-                        "Keyword Score": r["keyword_score"],
-                    }
-                    for r in fused[: cfg["candidate_k"]]
+                    r["rrf_rank"],
+                    r["id"],
+                    round(r["rrf_score"], 6),
+                    r["vector_rank"],
+                    r["keyword_rank"],
+                    round(r["similarity"], 4) if r["similarity"] is not None else None,
+                    r["keyword_score"],
                 ]
-            ),
-            width="stretch",
-            hide_index=True,
+                for r in fused[: cfg["candidate_k"]]
+            ],
         )
 
     elif stage_view == "Cross-Encoder Reranking":
@@ -1726,22 +1756,23 @@ def render_ask_tab(
                 f"Model: `{RERANKER_MODEL_NAME}` — scores `(query, chunk)` jointly (logits > 0 indicate strong relevance)."
             )
             reranked = active_run["final_candidates"]
-            rerank_df = pd.DataFrame(
-                [
-                    {
-                        "Final Rank": r["rerank_rank"],
-                        "Prev RRF Rank": r["rrf_rank"],
-                        "Rank Shift": r["rrf_rank"] - r["rerank_rank"],
-                        "Chunk ID": r["id"],
-                        "Rerank Score": round(r["rerank_score"], 4),
-                        "Status": r["status"],
-                        "Source": r["source"],
-                        "Snippet": format_snippet(r["content"], 90),
-                    }
+            render_telemetry_table(
+                headers=["Final Rank", "Prev RRF Rank", "Rank Shift", "Chunk ID", "Rerank Score", "Status", "Source", "Snippet"],
+                rows=[
+                    [
+                        r["rerank_rank"],
+                        r["rrf_rank"],
+                        r["rrf_rank"] - r["rerank_rank"],
+                        r["id"],
+                        round(r["rerank_score"], 4),
+                        r["status"],
+                        r["source"],
+                        format_snippet(r["content"], 180),
+                    ]
                     for r in reranked
-                ]
+                ],
+                wrap_cols={6, 7},
             )
-            st.dataframe(rerank_df, width="stretch", hide_index=True)
 
             if reranked:
                 score_chart = (
