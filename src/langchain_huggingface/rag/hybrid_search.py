@@ -61,6 +61,9 @@ def hybrid_search(query, top_k=3, candidate_k=10):
         normalize_embeddings=True
     )
 
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is missing from .env")
+
     with psycopg.connect(DATABASE_URL) as connection:
 
         register_vector(connection)

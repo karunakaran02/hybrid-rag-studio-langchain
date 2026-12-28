@@ -5,7 +5,11 @@ Run from src/langchain_huggingface/rag/: uv run reranking.py
 """
 
 from sentence_transformers import CrossEncoder
-from hybrid_search import hybrid_search
+
+try:
+    from .hybrid_search import hybrid_search
+except ImportError:
+    from hybrid_search import hybrid_search
 
 
 # Load Cross-Encoder model

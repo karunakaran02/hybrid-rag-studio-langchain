@@ -43,12 +43,15 @@ def split_text(text, chunk_size=500, chunk_overlap=100):
 
 def ingest_documents():
     """Read .txt files from Docs/, split into chunks, embed, and store in PostgreSQL."""
-    docs_path = Path("Docs")
+    docs_path = Path(__file__).parent / "Docs"
 
     if not docs_path.exists():
         raise FileNotFoundError(
             f"Documents folder not found: {docs_path.resolve()}"
         )
+
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is missing from .env")
 
     total_chunks = 0
 
